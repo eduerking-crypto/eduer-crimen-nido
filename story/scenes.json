@@ -1,0 +1,119 @@
+{
+  "project": "EDUER y el Crimen del Nido",
+  "language": "es-CO",
+  "voice": "es-CO-GonzaloNeural",
+  "rate": "+8%",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "scenes": [
+    {
+      "id": "01",
+      "title": "EL CRIMEN DEL NIDO",
+      "target": 20,
+      "narration": "¡Atención! Tenemos un caso extraño en la naturaleza: una pareja de aves está criando un polluelo que no es suyo. Y el pequeño intruso puede expulsar del nido a los verdaderos hijos. Sí, amigos... estamos ante un secuestro reproductivo.",
+      "bg": "nest",
+      "character": "eduer_lupa",
+      "headline": "EL CRIMEN DEL NIDO\n¿QUIÉN ESTÁ CRIANDO A QUIÉN?",
+      "keywords": ["CRIMEN", "CRIANDO"],
+      "doc_label": "RECREACIÓN CIENTÍFICA",
+      "ref": "Davies & Brooke (1988)"
+    },
+    {
+      "id": "02",
+      "title": "EL SOSPECHOSO",
+      "target": 25,
+      "narration": "Nuestro principal sospechoso es el cuco común, Cuculus canorus. Practica parasitismo de cría: no construye su propio nido. La hembra deposita sus huevos en nidos de otras aves y deja que los padres adoptivos hagan todo el trabajo. Guardería incluida... ¡sin contrato y sin pagar!",
+      "bg": "cuckoo_video",
+      "character": "cuckoo_spy",
+      "headline": "CUCULUS CANORUS\nPARASITISMO DE CRÍA",
+      "keywords": ["CUCULUS CANORUS", "PARASITISMO DE CRÍA"],
+      "doc_label": "DOCUMENTAL REAL",
+      "ref": "Davies & Brooke (1988)"
+    },
+    {
+      "id": "03",
+      "title": "HUEVOS CASI IDÉNTICOS",
+      "target": 25,
+      "narration": "¿Cómo engaña a los otros padres? Algunas hembras producen huevos muy parecidos a los de su hospedador: color, manchas y patrón. Es mimetismo de huevos, favorecido porque los huevos difíciles de reconocer tienen más éxito. Pero no es una copia perfecta ni funciona igual en todas las especies.",
+      "bg": "egg_mimicry",
+      "character": "eduer_lupa",
+      "headline": "MIMETISMO DE HUEVOS\nCOLOR · MANCHAS · PATRÓN",
+      "keywords": ["MIMETISMO", "HUEVOS"],
+      "doc_label": "DOCUMENTAL REAL",
+      "ref": "Avilés & Møller (2004) · DOI: 10.1111/j.1095-8312.2004.00311.x"
+    },
+    {
+      "id": "04",
+      "title": "LA ECLOSIÓN Y LA EXPULSIÓN",
+      "target": 32,
+      "narration": "Y aquí empieza lo increíble. El polluelo del cuco puede eclosionar antes que los demás. Entonces, con una conducta innata, usa su espalda para sacar del nido los huevos, e incluso los polluelos, de sus padres adoptivos. ¡Todavía no sabe volar y ya controla toda la guardería! Ojo: esto ocurre en el cuco común y en determinadas especies parásitas, pero no en todas.",
+      "bg": "chick",
+      "character": "eduer_surprise",
+      "headline": "CONDUCTA INNATA\nEXPULSIÓN CON LA ESPALDA",
+      "keywords": ["INNATA", "EXPULSIÓN"],
+      "doc_label": "RECREACIÓN CIENTÍFICA + DOCUMENTAL REAL",
+      "ref": "Davies & Brooke (1988)"
+    },
+    {
+      "id": "05",
+      "title": "¿CÓMO SABE HACERLO?",
+      "target": 28,
+      "narration": "¿Cómo sabe hacerlo sin que nadie le enseñe? La respuesta está en el desarrollo del sistema nervioso, la herencia y la regulación genética. Pero cuidado: no conocemos un gen único que controle esta conducta. Una conducta compleja no se reduce a un solo gen. La genética es mucho más interesante que eso.",
+      "bg": "lab",
+      "character": "eduer_point",
+      "headline": "DESARROLLO NEURAL + HERENCIA\nNO HAY UN GEN ÚNICO",
+      "keywords": ["NO HAY UN GEN ÚNICO", "HERENCIA"],
+      "doc_label": "RECREACIÓN CIENTÍFICA",
+      "ref": "Rigor: conducta compleja ≠ gen único"
+    },
+    {
+      "id": "06",
+      "title": "EL MISTERIO DEL CROMOSOMA W",
+      "target": 30,
+      "narration": "Hay otra pista fascinante: la coloración de los huevos. En aves, las hembras son ZW y los machos ZZ. Estudios sobre las líneas del cuco sugieren herencia materna en algunos rasgos, relacionada con el cromosoma W y el ADN mitocondrial. Pero no todos los rasgos del parasitismo están ligados al W; otras investigaciones también apuntan a genes autosómicos.",
+      "bg": "chromosomes",
+      "character": "eduer_point",
+      "headline": "HEMBRA: ZW · MACHO: ZZ\nMADRE → HIJA",
+      "keywords": ["ZW", "ZZ", "MADRE"],
+      "doc_label": "RECREACIÓN CIENTÍFICA",
+      "ref": "Fossøy et al. (2016) · Fossøy et al. (2011)"
+    },
+    {
+      "id": "07",
+      "title": "LA GUERRA EVOLUTIVA",
+      "target": 32,
+      "narration": "Las hospedadoras no se quedan quietas. Algunas aprenden a reconocer y rechazar huevos extraños: los expulsan o abandonan el nido. Mientras el parásito mejora su engaño, el hospedador mejora su defensa. Eso es coevolución antagonista: una carrera armamentista evolutiva donde cada adaptación cambia las reglas del juego.",
+      "bg": "coevolution",
+      "character": "eduer_point",
+      "headline": "COEVOLUCIÓN ANTAGONISTA\nENGAÑO ↔ DEFENSA",
+      "keywords": ["COEVOLUCIÓN", "DEFENSA"],
+      "doc_label": "RECREACIÓN CIENTÍFICA + DOCUMENTAL REAL",
+      "ref": "Davies & Brooke (1988)"
+    },
+    {
+      "id": "08",
+      "title": "LA GRAN CONCLUSIÓN",
+      "target": 30,
+      "narration": "La gran lección: la evolución no tiene intenciones ni planes. La selección natural favorece variantes heredables que, en ciertas condiciones, aumentan el éxito reproductivo. Esta historia de engaño y supervivencia conecta genética, comportamiento, ecología y evolución. Soy Eduer, y si crees que la naturaleza es sencilla... ¡es porque todavía no has mirado su ADN!",
+      "bg": "forest",
+      "character": "eduer_smile",
+      "headline": "EDUER | BIOLOGÍA Y GENÉTICA EVOLUTIVA\nSELECCIÓN NATURAL SIN PLANES",
+      "keywords": ["EDUER", "SELECCIÓN NATURAL"],
+      "doc_label": "RECREACIÓN CIENTÍFICA",
+      "ref": "Síguenos para la próxima investigación"
+    },
+    {
+      "id": "09",
+      "title": "CRÉDITOS Y PREGUNTA",
+      "target": 8,
+      "narration": "¿Qué otro comportamiento extraordinario de la naturaleza deberíamos investigar? Comenta, comparte y sigue la cuenta.",
+      "bg": "credits",
+      "character": "eduer_smile",
+      "headline": "¿QUÉ INVESTIGAMOS DESPUÉS?\nCOMENTA · COMPARTE · SIGUE",
+      "keywords": ["COMENTA", "SIGUE"],
+      "doc_label": "CRÉDITOS",
+      "ref": "Fuentes en pantalla"
+    }
+  ]
+}
