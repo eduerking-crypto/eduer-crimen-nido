@@ -44,6 +44,9 @@ YELLOW = material("Amarillo", (0.95, 0.66, 0.08), 0.38)
 GREEN = material("Verde", (0.08, 0.34, 0.18), 0.6)
 GREY = material("Cuco gris", (0.18, 0.22, 0.25), 0.65)
 GREY_LIGHT = material("Cuco claro", (0.43, 0.48, 0.50), 0.65)
+CHICK = material("Plumón cuco", (0.17, 0.14, 0.12), 0.72)
+CHICK_LIGHT = material("Plumón claro", (0.33, 0.28, 0.23), 0.7)
+GAPE = material("Boca anaranjada", (0.93, 0.55, 0.12), 0.45)
 BLACK = material("Negro", (0.008, 0.009, 0.012), 0.25)
 GLASS = material("Lupa cristal", (0.45, 0.78, 0.90), 0.12, 0.1)
 
@@ -297,13 +300,30 @@ def make_nest(with_chick=False):
             ang = random.random() * math.tau
             sphere("Mancha", (x + 0.12 * math.cos(ang), y + 0.11 * math.sin(ang), 0.60 + random.random() * 0.06), (0.018, 0.012, 0.012), BROWN, 12, 8)
     if with_chick:
-        sphere("Polluelo", (0.02, 0.24, 0.62), (0.30, 0.25, 0.35), YELLOW)
-        sphere("Cabeza polluelo", (0.02, 0.20, 0.91), (0.25, 0.22, 0.23), YELLOW)
+        # Polluelo de cuco: plumón oscuro, ojo cerrado y boca anaranjada abierta.
+        body = sphere("Polluelo", (0.02, 0.20, 0.74), (0.29, 0.27, 0.33), CHICK)
+        body.rotation_euler[0] = -0.18
+        sphere("Pecho polluelo", (0.02, 0.02, 0.66), (0.22, 0.14, 0.24), CHICK_LIGHT)
+        sphere("Cabeza polluelo", (0.02, 0.06, 1.06), (0.25, 0.23, 0.22), CHICK)
+        # plumón despeinado en la nuca
+        for i in range(7):
+            a = -0.9 + i * 0.3
+            sphere("Plumón", (0.02 + 0.20 * math.sin(a), 0.22, 1.20 + 0.05 * math.cos(a)),
+                   (0.045, 0.045, 0.09), CHICK, 16, 8).rotation_euler[1] = a
         for side in (-1, 1):
-            sphere("Ojo polluelo", (side * 0.10, 0.005, 0.96), (0.035, 0.025, 0.04), BLACK, 20, 10)
-        # boca abierta roja, sin violencia gráfica
-        sphere("Boca", (0.02, -0.02, 0.86), (0.13, 0.055, 0.07), CORAL)
-    setup_camera((2.8, -4.5, 3.4), (0, 0, 0.45), 2.5, (1400, 1100))
+            # alitas pegadas al cuerpo
+            wing = sphere("Alita", (side * 0.24, 0.17, 0.80), (0.07, 0.16, 0.20), CHICK)
+            wing.rotation_euler[1] = side * 0.25
+            # párpado cerrado
+            curve("Ojo cerrado", [(side * 0.12 - 0.04, -0.15, 1.10),
+                                   (side * 0.12, -0.17, 1.11),
+                                   (side * 0.12 + 0.04, -0.15, 1.10)], 0.011, EYE_DARK)
+        # boca: interior oscuro + reborde anaranjado ovalado (sin pico, es un polluelo)
+        sphere("Boca interior", (0.02, -0.14, 0.96), (0.145, 0.06, 0.105), EYE_DARK)
+        rim = torus("Reborde boca", (0.02, -0.17, 0.96), 0.118, 0.018, GAPE, (math.pi / 2, 0, 0))
+        rim.scale = (1.12, 0.85, 1.0)
+        sphere("Mandíbula", (0.02, -0.17, 0.86), (0.10, 0.04, 0.03), GAPE)
+    setup_camera((2.6, -4.3, 3.2), (0, 0, 0.55), 2.35, (1400, 1100))
     render("nest_chick" if with_chick else "nest_eggs")
 
 

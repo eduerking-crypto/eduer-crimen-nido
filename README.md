@@ -3,9 +3,23 @@
 Producción audiovisual científica, cinematográfica y educativa, en español latinoamericano, protagonizada por **Eduer**, un joven biólogo. Episodio: **parasitismo de cría del cuco común (*Cuculus canorus*)**.
 
 - **Formato:** vertical 9:16, 1080 × 1920, 30 fps, H.264 + AAC.
-- **Duración objetivo:** 3–4 minutos (guion actual: ~3:20–3:45, según narración TTS).
+- **Duración objetivo:** 3–4 minutos (guion actual: ~3:16, según narración TTS).
 - **Destino:** Instagram Reels, TikTok y YouTube Shorts.
 - **Herramientas 100 % gratuitas:** Blender 4.5, FFmpeg, Python, Edge-TTS, Wikimedia Commons.
+
+## Estado del episodio 01
+
+| Elemento | Estado |
+|---|---|
+| Guion y narración (9 escenas) | ✅ 3:16 de voz `es-CO-GonzaloNeural` |
+| Eduer y 8 assets 3D propios | ✅ Blender 4.5, Cycles CPU, PNG con alfa |
+| Documental real con licencia | ✅ 3 clips/fotos de Wikimedia Commons, atribuidos |
+| Música, ambiente y efectos | ✅ síntesis procedural con numpy |
+| Subtítulos y gráficos | ✅ quemados, con palabras científicas resaltadas |
+| Exportación 1080×1920 | ✅ `build/EDUER_Crimen_del_Nido_1080x1920.mp4` |
+| Release descargable | ✅ [v1.1.0](https://github.com/eduerking-crypto/eduer-crimen-nido/releases) |
+
+El MP4 no se versiona en Git (pesa ~45 MB); se descarga desde la release.
 
 ## Qué hay aquí
 

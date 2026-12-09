@@ -17,7 +17,7 @@ Producir un short científico de 3–4 min, vertical 1080×1920, en español lat
 
 ## Flujo
 
-`fetch_media.py` → `render_blender.py` → `build_narration.py` → `make_graphics.py` → `build_video.py`.
+`fetch_media.py` → `render_blender.py` → `build_narration.py` → `make_graphics.py` → `make_audio.py` → `build_video.py` → `make_thumbnail.py`.
 
 No se suben al repo: `.venv`, `tools/ffmpeg`, `assets/media/raw`, `assets/rendered` (PNG grandes) ni `build`. El manifiesto de licencias y todos los scripts sí se versionan.
 

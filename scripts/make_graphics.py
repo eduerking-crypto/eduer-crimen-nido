@@ -135,10 +135,23 @@ def badge(draw, text, y, color=BLUE):
     draw.text((x+19, y+10), text, font=f, fill=(8, 24, 28))
 
 
+def scrims(img):
+    """Oscurece arriba y abajo para que los textos se lean sobre cualquier fondo."""
+    d = ImageDraw.Draw(img, "RGBA")
+    for y in range(0, 520, 4):
+        alpha = int(205 * (1 - y / 520) ** 1.4)
+        d.rectangle((0, y, W, y + 4), fill=(4, 18, 14, alpha))
+    for y in range(1440, H, 4):
+        alpha = int(215 * min(1, (y - 1440) / 260) ** 1.2)
+        d.rectangle((0, y, W, y + 4), fill=(4, 18, 14, alpha))
+    return img
+
+
 def make_overlay(scene, idx):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    scrims(img)
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle((50, 52, 560, 108), radius=24, fill=(8, 28, 25, 190))
+    d.rounded_rectangle((50, 52, 560, 108), radius=24, fill=(8, 28, 25, 200))
     d.text((72, 67), f"EDUER · INVESTIGACIÓN {idx:02d}/09", font=font(25, True), fill=CREAM)
     lines = wrap_text(d, scene["headline"], font(55, True), 950)
     y = 155
@@ -163,11 +176,9 @@ def make_overlay(scene, idx):
     if scene["id"] in credits:
         d.text((58, 1780), credits[scene["id"]], font=font(22), fill=(205, 215, 210))
     if scene["id"] == "06":
-        d.text((160, 1310), "Z Z", font=font(78, True), fill=BLUE)
-        d.text((740, 1310), "Z W", font=font(78, True), fill=CORAL)
-        d.text((155, 1405), "MACHO", font=font(27, True), fill=CREAM)
-        d.text((720, 1405), "HEMBRA", font=font(27, True), fill=CREAM)
-        d.text((400, 1510), "MADRE → HIJA", font=font(32, True), fill=YELLOW)
+        # Etiquetas de cromosoma dentro del diagrama, lejos de los subtítulos.
+        d.text((150, 500), "Z", font=font(66, True), fill=BLUE)
+        d.text((880, 500), "W", font=font(66, True), fill=CORAL)
     if scene["id"] == "07":
         d.rounded_rectangle((150, 1320, 930, 1430), radius=35, fill=(8, 25, 25, 205))
         d.text((205, 1348), "ENGAÑO  ↔  DEFENSA", font=font(44, True), fill=YELLOW)
@@ -200,27 +211,57 @@ KEYWORDS = [
     "gen", "ZW", "ZZ", "ADN", "mitocondrial", "coevolución", "selección", "natural",
     "evolución", "expulsión", "espalda", "cromosoma", "W", "herencia", "hospedador",
 ]
+KW_LOWER = {k.lower() for k in KEYWORDS}
+
+
+def word_groups(words, limit=5):
+    """Agrupa palabras en cues cortos; corta además en puntuación."""
+    groups, current = [], []
+    for w in words:
+        current.append(w)
+        if len(current) >= limit or re.search(r"[.!?…,:;]$", w["text"]):
+            groups.append(current)
+            current = []
+    if current:
+        groups.append(current)
+    return groups
 
 
 def make_subtitle(text: str, path: Path):
+    """Subtítulo centrado, con ancho de panel ajustado al texto."""
+    f = font(44, True)
+    probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    space = probe.textlength(" ", font=f)
+    words = text.split()
+    lines, current, current_w = [], [], 0.0
+    for word in words:
+        ww = probe.textlength(word, font=f)
+        add = ww if not current else space + ww
+        if current and current_w + add > 840:
+            lines.append((current, current_w))
+            current, current_w = [word], ww
+        else:
+            current.append(word)
+            current_w += add
+    if current:
+        lines.append((current, current_w))
+
+    line_h = 58
+    panel_w = min(1000, max(w for _, w in lines) + 68)
+    panel_h = len(lines) * line_h + 34
+    x0 = (W - panel_w) / 2
+    y0 = 1520 - panel_h
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    f = font(45, True)
-    lines = wrap_text(d, text, f, 900)
-    line_h = 58
-    panel_h = len(lines) * line_h + 42
-    y0 = 1535 - panel_h
-    d.rounded_rectangle((45, y0, 1035, 1535), radius=26, fill=(5, 24, 22, 218))
-    y = y0 + 20
-    for line in lines:
-        total = text_width(d, line, f)
-        x = (W - total) / 2
-        for word in line.split(" "):
-            clean = re.sub(r"[^\wÁÉÍÓÚÜÑáéíóúüñ]", "", word)
-            color = YELLOW if clean in KEYWORDS else CREAM
-            d.text((x+2, y+2), word, font=f, fill=(0, 0, 0, 180))
+    d.rounded_rectangle((x0, y0, x0 + panel_w, 1520), radius=26, fill=(5, 24, 22, 225))
+    y = y0 + 17
+    for group, width in lines:
+        x = (W - width) / 2
+        for word in group:
+            color = YELLOW if re.sub(r"[^\wÁÉÍÓÚÜÑáéíóúüñ]", "", word).lower() in KW_LOWER else CREAM
+            d.text((x + 2, y + 2), word, font=f, fill=(0, 0, 0, 190))
             d.text((x, y), word, font=f, fill=color)
-            x += text_width(d, word + " ", f)
+            x += probe.textlength(word, font=f) + space
         y += line_h
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path)
@@ -232,21 +273,19 @@ def main():
     lab_bg(OUT / "bg_lab.png")
     coevolution_bg(OUT / "bg_coevolution.png")
     forest_bg(OUT / "bg_credits.png", seed=12)
+    manifest = {}
     for i, scene in enumerate(STORY["scenes"], 1):
         make_overlay(scene, i)
         words = json.loads((ROOT / "build" / "subs" / f"scene_{scene['id']}_words.json").read_text(encoding="utf-8"))
-        groups = []
-        current = []
-        for w in words:
-            current.append(w)
-            if len(current) >= 6 or re.search(r"[.!?…,:;]$", w["text"]):
-                groups.append(current)
-                current = []
-        if current:
-            groups.append(current)
+        groups = word_groups(words)
+        manifest[scene["id"]] = []
         for j, group in enumerate(groups):
             text = " ".join(w["text"] for w in group)
             make_subtitle(text, SUBOUT / scene["id"] / f"cue_{j:03d}.png")
+            start = 0.45 + group[0]["offset"] / 1e7
+            end = (group[-1]["offset"] + group[-1]["duration"]) / 1e7 + 0.16
+            manifest[scene["id"]].append({"index": j, "text": text, "start": round(start, 3), "end": round(end, 3)})
+    (SUBOUT / "groups.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     make_credit_overlay()
     print(f"Gráficos en {OUT}; subtítulos en {SUBOUT}")
 

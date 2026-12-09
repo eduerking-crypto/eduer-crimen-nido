@@ -46,6 +46,22 @@ def words_groups(sid):
     return groups
 
 
+GROUPS = json.loads((ROOT / "build" / "subtitles" / "groups.json").read_text(encoding="utf-8"))
+
+# altura, x, y por escena: evita que el personaje tape el contenido clave.
+CHAR_LAYOUT = {
+    "01": (780, "W-w-45", 850),
+    "02": (520, "55", 1130),
+    "03": (620, "W-w-40", 900),
+    "04": (470, "W-w-30", 1010),
+    "05": (600, "W-w-35", 950),
+    "06": (540, "W-w-30", 900),
+    "07": (560, "W-w-35", 1010),
+    "08": (620, "W-w-40", 900),
+    "09": (470, "W-w-40", 900),
+}
+
+
 def make_scene(scene):
     sid = scene["id"]
     dur = DUR[sid]
@@ -59,7 +75,7 @@ def make_scene(scene):
         filters.append(f"[0:v]scale=1400:2490:force_original_aspect_ratio=increase,crop=1400:2490:x='(iw-1400)/2+18*sin(t/5)':y='(ih-2490)/2',fps=30[bg]")
     else:
         bg_file = {
-            "nest": G / "bg_nest.png", "egg_mimicry": M / "egg_compare.jpg",
+            "nest": G / "bg_nest.png", "egg_mimicry": G / "bg_nest.png",
             "chick": G / "bg_nest.png", "lab": G / "bg_lab.png",
             "chromosomes": G / "bg_lab.png", "forest": G / "bg_forest.png",
             "credits": G / "bg_credits.png",
@@ -79,9 +95,7 @@ def make_scene(scene):
     if not char.exists():
         raise FileNotFoundError(f"Falta personaje: {char}")
     cmd += image_input(char)
-    char_h = 650 if sid not in {"01", "04", "09"} else (780 if sid == "01" else (560 if sid == "04" else 500))
-    char_x = "W-w-45" if sid != "04" else "W-w-25"
-    char_y = 880 if sid not in {"01", "04"} else (850 if sid == "01" else 960)
+    char_h, char_x, char_y = CHAR_LAYOUT.get(sid, (620, "W-w-40", 900))
     filters.append(f"[2:v]scale=-1:{char_h}[char]")
     filters.append(f"[{last}][char]overlay=x={char_x}:y='{char_y}+7*sin(2*PI*t/3)'[v2]")
     last = "v2"
@@ -89,15 +103,17 @@ def make_scene(scene):
     # asset central por escena
     assets = []
     if sid == "01":
-        assets = [(R / "nest_eggs.png", 930, "(W-w)/2", 570)]
+        assets = [(R / "nest_eggs.png", 900, "(W-w)/2", 600)]
+    elif sid == "03":
+        assets = [(M / "egg_mimicry.jpg", 880, "(W-w)/2", 620)]
     elif sid == "04":
-        assets = [(R / "nest_chick.png", 850, "(W-w)/2", 700), (M / "chick_feeding.jpg", 340, 48, 560)]
+        assets = [(R / "nest_chick.png", 760, "(W-w)/2", 800), (M / "chick_feeding.jpg", 300, 44, 400)]
     elif sid == "05":
-        assets = [(R / "dna.png", 450, 70, 480), (R / "neuron.png", 440, 560, 500)]
+        assets = [(R / "dna.png", 430, 60, 470), (R / "neuron.png", 420, 580, 500)]
     elif sid == "06":
-        assets = [(R / "chromosomes.png", 820, "(W-w)/2", 500)]
+        assets = [(R / "chromosomes.png", 790, "(W-w)/2", 430)]
     elif sid == "08":
-        assets = [(R / "dna.png", 380, 70, 520)]
+        assets = [(R / "dna.png", 360, 60, 500)]
     elif sid == "09":
         assets = [(G / "credits_overlay.png", 1080, 0, 0)]
     for asset, width, x, y in assets:
@@ -108,13 +124,12 @@ def make_scene(scene):
         last = f"v{idx}"
 
     # subtítulos quemados
-    for j, group in enumerate(words_groups(sid)):
-        cue = BUILD / "subtitles" / sid / f"cue_{j:03d}.png"
-        cmd += image_input(cue)
+    for cue in GROUPS.get(sid, []):
+        j = cue["index"]
+        cue_png = BUILD / "subtitles" / sid / f"cue_{j:03d}.png"
+        cmd += image_input(cue_png)
         idx = cmd_inputs_so_far(cmd)
-        start = 0.45 + group[0]["offset"] / 1e7
-        end = (group[-1]["offset"] + group[-1]["duration"]) / 1e7 + 0.16
-        end = min(end, dur - 0.12)
+        start, end = cue["start"], min(cue["end"], dur - 0.12)
         if end <= start:
             continue
         filters.append(f"[{last}][{idx}:v]overlay=0:0:enable='between(t,{start:.3f},{end:.3f})'[s{idx}]")
