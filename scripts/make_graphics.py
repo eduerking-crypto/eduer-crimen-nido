@@ -180,8 +180,7 @@ def make_overlay(scene, idx):
         d.text((150, 500), "Z", font=font(66, True), fill=BLUE)
         d.text((880, 500), "W", font=font(66, True), fill=CORAL)
     if scene["id"] == "07":
-        d.rounded_rectangle((150, 1320, 930, 1430), radius=35, fill=(8, 25, 25, 205))
-        d.text((205, 1348), "ENGAÑO  ↔  DEFENSA", font=font(44, True), fill=YELLOW)
+        pass
     img.save(OUT / f"overlay_{scene['id']}.png")
 
 
@@ -214,14 +213,33 @@ KEYWORDS = [
 KW_LOWER = {k.lower() for k in KEYWORDS}
 
 
-def word_groups(words, limit=5):
-    """Agrupa palabras en cues cortos; corta además en puntuación."""
-    groups, current = [], []
-    for w in words:
-        current.append(w)
-        if len(current) >= limit or re.search(r"[.!?…,:;]$", w["text"]):
+def norm_token(text: str) -> str:
+    return re.sub(r"[^\wáéíóúüñ]", "", text.lower())
+
+
+def sentence_ids(words, narration):
+    """Asigna a cada palabra TTS el índice de su frase en el guion."""
+    sentences = [s for s in re.split(r"(?<=[.!?…:;])\s+", narration.strip()) if s.split()]
+    flat = [norm_token(t) for s in sentences for t in s.split()]
+    if len(flat) != len(words) or any(a != norm_token(w["text"]) for a, w in zip(flat, words)):
+        return None
+    ids = []
+    for i, sentence in enumerate(sentences):
+        ids.extend([i] * len(sentence.split()))
+    return ids
+
+
+def word_groups(words, narration=None, limit=5):
+    """Agrupa palabras en cues cortos sin cruzar frases del guion."""
+    ids = sentence_ids(words, narration) if narration else None
+    groups, current, current_sentence = [], [], None
+    for i, w in enumerate(words):
+        sentence = ids[i] if ids else None
+        if current and (len(current) >= limit or (sentence is not None and sentence != current_sentence)):
             groups.append(current)
             current = []
+        current.append(w)
+        current_sentence = sentence
     if current:
         groups.append(current)
     return groups
@@ -277,7 +295,9 @@ def main():
     for i, scene in enumerate(STORY["scenes"], 1):
         make_overlay(scene, i)
         words = json.loads((ROOT / "build" / "subs" / f"scene_{scene['id']}_words.json").read_text(encoding="utf-8"))
-        groups = word_groups(words)
+        groups = word_groups(words, scene["narration"])
+        if groups and sentence_ids(words, scene["narration"]) is None:
+            print(f"  aviso: escena {scene['id']} sin alineación exacta de frases; se agrupa por longitud")
         manifest[scene["id"]] = []
         for j, group in enumerate(groups):
             text = " ".join(w["text"] for w in group)

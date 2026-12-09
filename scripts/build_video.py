@@ -50,9 +50,9 @@ GROUPS = json.loads((ROOT / "build" / "subtitles" / "groups.json").read_text(enc
 
 # altura, x, y por escena: evita que el personaje tape el contenido clave.
 CHAR_LAYOUT = {
-    "01": (780, "W-w-45", 850),
-    "02": (520, "55", 1130),
-    "03": (620, "W-w-40", 900),
+    "01": (600, "W-w-30", 760),
+    "02": (470, "60", 780),
+    "03": (600, "W-w-35", 880),
     "04": (470, "W-w-30", 1010),
     "05": (600, "W-w-35", 950),
     "06": (540, "W-w-30", 900),
@@ -72,7 +72,7 @@ def make_scene(scene):
     if bg_kind in {"cuckoo_video", "coevolution"}:
         video = M / ("cuckoo_adult.webm" if bg_kind == "cuckoo_video" else "cuckoo_host.webm")
         cmd += ["-stream_loop", "-1", "-i", str(video)]
-        filters.append(f"[0:v]scale=1400:2490:force_original_aspect_ratio=increase,crop=1400:2490:x='(iw-1400)/2+18*sin(t/5)':y='(ih-2490)/2',fps=30[bg]")
+        filters.append(f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30[bg]")
     else:
         bg_file = {
             "nest": G / "bg_nest.png", "egg_mimicry": G / "bg_nest.png",
@@ -90,22 +90,12 @@ def make_scene(scene):
     filters.append(f"[{last}][1:v]overlay=0:0[v1]")
     last = "v1"
 
-    # personaje
-    char = R / f"{scene['character']}.png"
-    if not char.exists():
-        raise FileNotFoundError(f"Falta personaje: {char}")
-    cmd += image_input(char)
-    char_h, char_x, char_y = CHAR_LAYOUT.get(sid, (620, "W-w-40", 900))
-    filters.append(f"[2:v]scale=-1:{char_h}[char]")
-    filters.append(f"[{last}][char]overlay=x={char_x}:y='{char_y}+7*sin(2*PI*t/3)'[v2]")
-    last = "v2"
-
     # asset central por escena
     assets = []
     if sid == "01":
-        assets = [(R / "nest_eggs.png", 900, "(W-w)/2", 600)]
+        assets = [(R / "nest_eggs.png", 700, "(W-w)/2", 660)]
     elif sid == "03":
-        assets = [(M / "egg_mimicry.jpg", 880, "(W-w)/2", 620)]
+        assets = [(M / "egg_mimicry.jpg", 860, "(W-w)/2", 640)]
     elif sid == "04":
         assets = [(R / "nest_chick.png", 760, "(W-w)/2", 800), (M / "chick_feeding.jpg", 300, 44, 400)]
     elif sid == "05":
@@ -116,12 +106,35 @@ def make_scene(scene):
         assets = [(R / "dna.png", 360, 60, 500)]
     elif sid == "09":
         assets = [(G / "credits_overlay.png", 1080, 0, 0)]
-    for asset, width, x, y in assets:
-        cmd += image_input(asset)
+
+    def add_assets():
+        nonlocal last
+        for asset, width, x, y in assets:
+            cmd.extend(image_input(asset))
+            idx = cmd_inputs_so_far(cmd)
+            filters.append(f"[{idx}:v]scale={width}:-1[a{idx}]")
+            filters.append(f"[{last}][a{idx}]overlay=x={x}:y={y}[v{idx}]")
+            last = f"v{idx}"
+
+    def add_character():
+        nonlocal last
+        char = R / f"{scene['character']}.png"
+        if not char.exists():
+            raise FileNotFoundError(f"Falta personaje: {char}")
+        cmd.extend(image_input(char))
         idx = cmd_inputs_so_far(cmd)
-        filters.append(f"[{idx}:v]scale={width}:-1[a{idx}]")
-        filters.append(f"[{last}][a{idx}]overlay=x={x}:y={y}[v{idx}]")
-        last = f"v{idx}"
+        char_h, char_x, char_y = CHAR_LAYOUT.get(sid, (620, "W-w-40", 900))
+        filters.append(f"[{idx}:v]scale=-1:{char_h}[char]")
+        filters.append(f"[{last}][char]overlay=x={char_x}:y='{char_y}+7*sin(2*PI*t/3)'[v{idx}c]")
+        last = f"v{idx}c"
+
+    # el personaje va delante del contenido, salvo en créditos (el panel manda)
+    if sid == "09":
+        add_character()
+        add_assets()
+    else:
+        add_assets()
+        add_character()
 
     # subtítulos quemados
     for cue in GROUPS.get(sid, []):
