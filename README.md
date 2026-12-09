@@ -17,6 +17,8 @@ Producción audiovisual científica, cinematográfica y educativa, en español l
 | Música, ambiente y efectos | ✅ síntesis procedural con numpy |
 | Subtítulos y gráficos | ✅ quemados, con palabras científicas resaltadas |
 | Exportación 1080×1920 | ✅ `build/EDUER_Crimen_del_Nido_1080x1920.mp4` |
+| Subtítulos aparte | ✅ `build/EDUER_Crimen_del_Nido.srt` |
+| Portada vertical | ✅ `assets/graphics/portada.jpg` |
 | Release descargable | ✅ [v1.1.0](https://github.com/eduerking-crypto/eduer-crimen-nido/releases) |
 
 El MP4 no se versiona en Git (pesa ~45 MB); se descarga desde la release.

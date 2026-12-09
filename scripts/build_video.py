@@ -56,7 +56,7 @@ CHAR_LAYOUT = {
     "04": (470, "W-w-30", 1010),
     "05": (600, "W-w-35", 950),
     "06": (540, "W-w-30", 900),
-    "07": (560, "W-w-35", 1010),
+    "07": (520, "W-w-35", 860),
     "08": (620, "W-w-40", 900),
     "09": (470, "W-w-40", 900),
 }
@@ -128,9 +128,8 @@ def make_scene(scene):
         filters.append(f"[{last}][char]overlay=x={char_x}:y='{char_y}+7*sin(2*PI*t/3)'[v{idx}c]")
         last = f"v{idx}c"
 
-    # el personaje va delante del contenido, salvo en créditos (el panel manda)
+    # el personaje va delante del contenido; en créditos no aparece
     if sid == "09":
-        add_character()
         add_assets()
     else:
         add_assets()
@@ -207,6 +206,27 @@ def write_credits(final):
     (BUILD / "credits.txt").write_text(text, encoding="utf-8")
 
 
+def write_srt():
+    """SRT completo del episodio, útil para subtítulos de YouTube/TikTok."""
+    def stamp(seconds):
+        ms = max(0, round(seconds * 1000))
+        h, ms = divmod(ms, 3600000)
+        m, ms = divmod(ms, 60000)
+        s, ms = divmod(ms, 1000)
+        return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+    blocks, index, offset = [], 1, 0.0
+    for scene in STORY["scenes"]:
+        sid = scene["id"]
+        for cue in GROUPS.get(sid, []):
+            start = offset + cue["start"]
+            end = offset + min(cue["end"], DUR[sid] - 0.12)
+            blocks.append(f"{index}\n{stamp(start)} --> {stamp(end)}\n{cue['text']}\n")
+            index += 1
+        offset += DUR[sid]
+    (BUILD / "EDUER_Crimen_del_Nido.srt").write_text("\n".join(blocks), encoding="utf-8")
+
+
 def qa(final):
     out = subprocess.check_output([
         str(FFPROBE), "-v", "error", "-show_entries",
@@ -229,6 +249,7 @@ def main():
     joined = concat_scenes(files)
     final = mix_audio(joined)
     write_credits(final)
+    write_srt()
     qa(final)
 
 
